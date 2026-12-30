@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ContextLedger — 2-Minute Multi-Agent Decision Trace &amp; Meko Benchmark Inspector</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="brand-kicker">ContextCon 2027 · YugabyteDB × Meko Cloud Live Audit</div>
+        <h1>ContextLedger</h1>
+        <p class="subtitle">
+          One governed memory for Claude Code, Cursor &amp; Codex — blending all 7 Meko Cloud pillars
+          with a PostgreSQL/YugabyteDB policy ledger so anyone can answer
+          <strong>“Why did the agent do that?”</strong> in under 2 minutes.
+        </p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="https://github.com/shang309073819/contextledger" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn" href="https://github.com/shang309073819/contextledger/releases/tag/v0.1.0" target="_blank" rel="noopener">Demo Video &amp; Deck</a>
+        <button class="btn primary" id="verifyBtn" type="button">Verify SHA-256 Live</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="verify-bar" id="verifyBar">
+      <div>
+        <strong>Live Meko Cloud Proof:</strong>
+        Datapack <span class="mono" id="dpId">—</span> ·
+        Run <span class="mono" id="runId">—</span> ·
+        SHA-256 <span class="mono" id="shaShort">—</span>
+      </div>
+      <div id="verifyStatus"><span class="pill info">Click “Verify SHA-256 Live” to hash evidence in browser</span></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="trace">1. 2-Min Decision Trace Explorer</button>
+      <button class="tab" data-tab="benchmark">2. Token &amp; Compliance Benchmark</button>
+      <button class="tab" data-tab="selflearning">3. Self-Learning &amp; Trace Resume</button>
+      <button class="tab" data-tab="sql">4. PostgreSQL Policy Ledger</button>
+    </nav>
+
+    <main>
+      <section class="panel active" id="panel-trace">
+        <div class="card">
+          <h2>Multi-Agent Decision Provenance Timeline</h2>
+          <p class="card-lead">
+            Follow four distinct coding agents across PR #141 (Settlement Webhook) and PR #142 (Refund Webhook).
+            Click any turn to inspect the exact Meko conversation ID, retrieved citations, reasoning, plan, and token savings.
+          </p>
+          <div class="filter-row" id="prFilters">
+            <button class="filter-btn active" data-pr="ALL">All Steps (6)</button>
+            <button class="filter-btn" data-pr="PR-141">PR #141 · Settlement Webhook</button>
+            <button class="filter-btn" data-pr="PR-142">PR #142 · Refund Webhook &amp; GDPR</button>
+          </div>
+          <div class="trace-layout">
+            <div class="step-list" id="stepList"></div>
+            <div class="detail-box" id="stepDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-benchmark">
+        <div class="two-col">
+          <div class="card">
+            <h2>Input Tokens per Turn (Baseline vs Meko)</h2>
+            <p class="card-lead">Exact <code>tiktoken:o200k_base</code> prompt tokens measured on the identical 6-turn ADLC workflow and logged to Meko Cloud via <code>track_token_usage</code>.</p>
+            <div id="tokenBars"></div>
+          </div>
+          <div class="card">
+            <h2>Learn Once, Apply Everywhere (PR #142)</h2>
+            <p class="card-lead">When <code>cursor-builder</code> opened a brand-new session for PR #142 with zero chat history, Meko shared knowledge recalled <code>codex-auditor</code>’s promoted rule automatically.</p>
+            <div id="promoCompare"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Per-Turn Benchmark Table</h2>
+          <div style="overflow-x:auto"><table id="benchTable"></table></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-selflearning">
+        <div class="two-col">
+          <div class="card">
+            <h2>Closed-Loop Self-Learning Gap Repair</h2>
+            <p class="card-lead">Real Meko Cloud telemetry (<code>selflearning_query_log</code> → upload missing <code>ADR-004</code> → <code>selflearning_verify</code> replay).</p>
+            <div id="slBox"></div>
+          </div>
+          <div class="card">
+            <h2>Trace-and-Resume + Immutable Artifacts</h2>
+            <p class="card-lead">How <code>release-gatekeeper</code> resumed <code>codex-auditor</code>’s paused PR #141 trace via <code>conversation_get</code> and sealed a SHA-256 bundle via <code>artifact_put</code> + <code>artifact_get</code>.</p>
+            <div id="resumeBox"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>All 17 Live Meko Cloud MCP Primitives Verified</h2>
+          <div id="primitivesBox"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-sql">
+        <div class="card">
+          <h2>PostgreSQL / YugabyteDB Policy Rules (<code>policy_rules</code>)</h2>
+          <p class="card-lead">Structured relational governance gates linked directly to Meko Knowledge Base uploads, promoted memories, and self-learning remediation artifacts.</p>
+          <div style="overflow-x:auto"><table id="rulesTable"></table></div>
+        </div>
+        <div class="card">
+          <h2>PR Verdict Ledger (<code>pr_reviews</code>)</h2>
+          <div style="overflow-x:auto"><table id="prTable"></table></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>ContextLedger · MIT License · Built by Daniel Chen</span>
+      <span>Data source: <a href="data/live_evidence.json" target="_blank">data/live_evidence.json</a> (live Meko Cloud capture)</span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

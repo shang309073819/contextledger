@@ -1,0 +1,1658 @@
+{
+  "evidence_sha256": "dbb58e7e6a09110a77df9e33b48c2aa77d224c53b1fcfe4fe0d155d59980c99c",
+  "evidence": {
+    "schema_version": "contextledger.v1",
+    "run_id": "cl-20261230-070442-1438df",
+    "started_at_utc": "2026-12-30T07:04:42.067234+00:00",
+    "completed_at_utc": "2026-12-30T07:05:41.843737+00:00",
+    "meko_environment": {
+      "endpoint": "https://mcp.mekodata.ai/mcp",
+      "datapack_id": "d942aae0-31eb-4efc-a0e7-c72bbb8ee272",
+      "datapack_name": "contextledger-payments-adlc",
+      "mcp_tools_available": 49,
+      "mcp_calls_executed": 57,
+      "meko_primitives_used": [
+        "datapack_create",
+        "datapack_describe",
+        "knowledgebase_upload_document",
+        "knowledgebase_document_status",
+        "knowledgebase_search",
+        "conversation_create",
+        "conversation_add_message",
+        "conversation_get",
+        "memory_add",
+        "memory_promote",
+        "context_search",
+        "artifact_put",
+        "artifact_get",
+        "track_token_usage",
+        "selflearning_status",
+        "selflearning_query_log",
+        "selflearning_verify"
+      ],
+      "datapack_describe": {
+        "created_at": "2026-12-30T07:04:43.914005Z",
+        "updated_at": "2026-12-30T07:04:43.914005Z",
+        "datapack_id": "d942aae0-31eb-4efc-a0e7-c72bbb8ee272",
+        "datapack_name": "contextledger-payments-adlc",
+        "user_id": "2b51ac38-e453-438f-a138-4ce8970106d8",
+        "created_by_agent_id": "meko_agent",
+        "universe_id": "",
+        "datapack_ysql_connection_string": "",
+        "datapack_ysql_username": "",
+        "description": "Governed ADLC datapack for Claude Code, Cursor, and Codex shared memory, decision traces, and token benchmarks.",
+        "datapack_owner_name": "Daniel Chen",
+        "datapack_owner_email_id": "shangshang.chen.css@gmail.com",
+        "grant": "owner",
+        "memory_count": 5,
+        "knowledge_count": 23,
+        "learnings_count": 5,
+        "collective_memory_count": 1,
+        "conversation_search_opt_out": false,
+        "member_invites_enabled": false,
+        "knowledge_chunk_count": 23,
+        "knowledge_base_file_count": 5,
+        "shared_knowledge_count": 6,
+        "project": null,
+        "folder": null,
+        "path": null,
+        "status": {
+          "created_at": "2026-12-30T07:04:43.914005Z",
+          "datapack_name": "contextledger-payments-adlc",
+          "datapack_id": "d942aae0-31eb-4efc-a0e7-c72bbb8ee272",
+          "created_by_agent_id": "meko_agent",
+          "universe_id": "",
+          "datapack_ysql_connection_string": "",
+          "datapack_ysql_username": "",
+          "agent_count": 1,
+          "knowledge_base_count": 1,
+          "knowledge_base_document_count": 5,
+          "status": "active"
+        }
+      }
+    },
+    "relational_ledger": {
+      "backend": "sqlite",
+      "sql_schema_compatible": "PostgreSQL 15+ / YugabyteDB YSQL",
+      "tables": [
+        "policy_rules",
+        "pr_reviews",
+        "decision_traces",
+        "token_benchmarks"
+      ],
+      "snapshot": {
+        "backend": "sqlite",
+        "policy_rules": [
+          {
+            "rule_id": "API-ERR-01",
+            "category": "observability",
+            "severity": "high",
+            "title": "Bounded timeout & structured JSON error contract",
+            "requirement": "Set explicit timeout <= 15s on downstream calls and return structured JSON {error_code, message, request_id, retryable}.",
+            "source_kind": "knowledge_base",
+            "meko_ref_id": "ADR-003-api-rate-limits-observability.md",
+            "active": 1,
+            "created_at": "2026-12-30 07:00:10"
+          },
+          {
+            "rule_id": "DATA-IDEMP-02",
+            "category": "reliability",
+            "severity": "critical",
+            "title": "Atomic PostgreSQL/YugabyteDB ON CONFLICT idempotency",
+            "requirement": "Deduplicate webhooks via INSERT ... ON CONFLICT (idempotency_key) DO NOTHING RETURNING id inside an explicit transaction.",
+            "source_kind": "knowledge_base",
+            "meko_ref_id": "ADR-001-webhook-auth-idempotency.md",
+            "active": 1,
+            "created_at": "2026-12-30 07:00:10"
+          },
+          {
+            "rule_id": "DB-LEDGER-02",
+            "category": "data_integrity",
+            "severity": "high",
+            "title": "Exact integer minor-unit money accounting",
+            "requirement": "Store and compute monetary amounts as integer amount_cents or Decimal; never use float() for currency.",
+            "source_kind": "knowledge_base",
+            "meko_ref_id": "ADR-002-yugabyte-postgres-transactions.md",
+            "active": 1,
+            "created_at": "2026-12-30 07:00:10"
+          },
+          {
+            "rule_id": "PRIV-GDPR-04",
+            "category": "privacy",
+            "severity": "critical",
+            "title": "EU GDPR PII redaction, 90-day retention & 72h erasure",
+            "requirement": "Scrub PII with salted SHA-256 pii_hash, expire EU webhook logs after 90 days, purge salts within 72h on Article 17 request.",
+            "source_kind": "self_learning_gap",
+            "meko_ref_id": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/145a90a6f4100e3f6361bd95c441c836fb16c783454ab3d946af786e818f4211/ADR-004-gdpr-pii-redaction.md",
+            "active": 1,
+            "created_at": "2026-12-30 07:01:06"
+          },
+          {
+            "rule_id": "SEC-HMAC-01",
+            "category": "security",
+            "severity": "critical",
+            "title": "Constant-time HMAC-SHA256 webhook verification",
+            "requirement": "Verify X-Ledger-Signature over raw body bytes using hmac.compare_digest; fail closed if secret missing.",
+            "source_kind": "knowledge_base",
+            "meko_ref_id": "ADR-001-webhook-auth-idempotency.md",
+            "active": 1,
+            "created_at": "2026-12-30 07:00:10"
+          },
+          {
+            "rule_id": "SEC-REPLAY-04",
+            "category": "security",
+            "severity": "critical",
+            "title": "Fail-closed webhook timestamp skew guard (<= 300s)",
+            "requirement": "Reject X-Ledger-Timestamp older or newer than 300 seconds before signature acceptance to stop replay attacks.",
+            "source_kind": "promoted_memory",
+            "meko_ref_id": "4af127a0-ec66-4643-a333-e4150d561f3e",
+            "active": 1,
+            "created_at": "2026-12-30 07:00:10"
+          }
+        ],
+        "pr_reviews": [
+          {
+            "pr_id": "PR-141",
+            "title": "Settlement Webhook Handler",
+            "author_agent": "cursor-builder",
+            "reviewer_agent": "codex-auditor",
+            "session_mode": "meko_shared",
+            "status": "APPROVED",
+            "rules_checked": 5,
+            "rules_passed": 5,
+            "violations_json": "[]",
+            "meko_conv_id": "4ea8546a2feb5f14ecd75676986e1bca",
+            "artifact_sha256": "bb5f81bef2e026ca61706208dc343955927d8552ace6bbc0b4ec4a92ebe963a5",
+            "updated_at": "2026-12-30 07:00:34"
+          },
+          {
+            "pr_id": "PR-142",
+            "title": "Refund Webhook Handler (Meko Shared Context)",
+            "author_agent": "cursor-builder",
+            "reviewer_agent": "codex-auditor",
+            "session_mode": "meko_shared",
+            "status": "APPROVED",
+            "rules_checked": 5,
+            "rules_passed": 5,
+            "violations_json": "[]",
+            "meko_conv_id": "3c56345d6e2f2e706b10fc7e21c20d55",
+            "artifact_sha256": null,
+            "updated_at": "2026-12-30 07:00:51"
+          },
+          {
+            "pr_id": "PR-142-BASELINE",
+            "title": "Refund Webhook Handler (Isolated Baseline)",
+            "author_agent": "cursor-builder",
+            "reviewer_agent": "codex-auditor",
+            "session_mode": "baseline_isolated",
+            "status": "BLOCKED",
+            "rules_checked": 5,
+            "rules_passed": 4,
+            "violations_json": "[{\"rule_id\": \"SEC-REPLAY-04\", \"severity\": \"critical\", \"title\": \"Fail-closed webhook timestamp skew guard (<= 300s)\", \"source_kind\": \"promoted_memory\", \"meko_ref_id\": \"pending-promotion\", \"detail\": \"Missing fail-closed <= 300s X-Ledger-Timestamp replay window guard (promoted team rule).\"}]",
+            "meko_conv_id": null,
+            "artifact_sha256": null,
+            "updated_at": "2026-12-30 07:00:51"
+          }
+        ],
+        "decision_traces": [
+          {
+            "trace_id": "cl-20261230-070007-e0a5ab-t1",
+            "pr_id": "PR-141",
+            "step_order": 1,
+            "agent_id": "claude-architect",
+            "tool_role": "Claude Code (Architect)",
+            "action": "context_search -> generate ADR-grounded design spec",
+            "verdict": "SPEC_READY",
+            "reasoning": "Retrieved 0 grounded ADR passages (match_quality=mid) to specify HMAC, ON CONFLICT idempotency, integer minor units, and structured JSON errors.",
+            "plan_json": "[\"Query Meko datapack knowledge base for webhook security and DB transaction ADRs.\", \"Synthesize mandatory implementation checklist for cursor-builder.\", \"Persist architecture trace to Meko for downstream coding agents.\"]",
+            "meko_conv_id": "452322e5ad44b6fabb7b21179cc40f83",
+            "meko_message_id": "d391c631e587e1c8bf45273d9da1c734",
+            "meko_citations": "[]",
+            "prompt_tokens": 182,
+            "completion_tokens": 119,
+            "latency_ms": 2007,
+            "created_at": "2026-12-30 07:00:29"
+          },
+          {
+            "trace_id": "cl-20261230-070315-c22025-t1",
+            "pr_id": "PR-141",
+            "step_order": 1,
+            "agent_id": "claude-architect",
+            "tool_role": "Claude Code (Architect)",
+            "action": "context_search -> generate ADR-grounded design spec",
+            "verdict": "SPEC_READY",
+            "reasoning": "Retrieved 5 grounded ADR passages (match_quality=mid) to specify HMAC, ON CONFLICT idempotency, integer minor units, and structured JSON errors.",
+            "plan_json": "[\"Query Meko datapack knowledge base for webhook security and DB transaction ADRs.\", \"Synthesize mandatory implementation checklist for cursor-builder.\", \"Persist architecture trace to Meko for downstream coding agents.\"]",
+            "meko_conv_id": "5a2027d5b17b7c79024fd9827c74c694",
+            "meko_message_id": "f4dc45dd923a584250d01a2cebb34c98",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.9841, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\\n\\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H\"}, {\"bucket\": \"knowledge_base\", \"source\": \"a52344c3-54d4-47b8-9b2c-fa399e742d65\", \"score\": 0.8857, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Root Cause Summary\\n\\nDuring a regional DNS blip on 2026-11-18, an external payment processor retried 14 webhook deliveries within 400 milliseconds. Although \"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.8295, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\\n\\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.7961, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 2. Transactional Idempotency Keys (Rule DATA-IDEMP-02)\\n\\nEvery mutating webhook MUST require a non-empty X-Idempotency-Key header (UU\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.6215, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\\n\\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net\"}]",
+            "prompt_tokens": 491,
+            "completion_tokens": 119,
+            "latency_ms": 1560,
+            "created_at": "2026-12-30 07:03:38"
+          },
+          {
+            "trace_id": "cl-20261230-070442-1438df-t1",
+            "pr_id": "PR-141",
+            "step_order": 1,
+            "agent_id": "claude-architect",
+            "tool_role": "Claude Code (Architect)",
+            "action": "context_search -> generate ADR-grounded design spec",
+            "verdict": "SPEC_READY",
+            "reasoning": "Retrieved 5 grounded ADR passages (match_quality=mid) to specify HMAC, ON CONFLICT idempotency, integer minor units, and structured JSON errors.",
+            "plan_json": "[\"Query Meko datapack knowledge base for webhook security and DB transaction ADRs.\", \"Synthesize mandatory implementation checklist for cursor-builder.\", \"Persist architecture trace to Meko for downstream coding agents.\"]",
+            "meko_conv_id": "678210c5a230dc659221bba363e0eff5",
+            "meko_message_id": "6ca8fc7752d59b92cd97b288e947edba",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.9841, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\\n\\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H\"}, {\"bucket\": \"knowledge_base\", \"source\": \"30c24378-bd2c-4ca6-8e78-0e1ee962c74f\", \"score\": 0.8857, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Root Cause Summary\\n\\nDuring a regional DNS blip on 2026-11-18, an external payment processor retried 14 webhook deliveries within 400 milliseconds. Although \"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.8295, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\\n\\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.7961, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 2. Transactional Idempotency Keys (Rule DATA-IDEMP-02)\\n\\nEvery mutating webhook MUST require a non-empty X-Idempotency-Key header (UU\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.6215, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\\n\\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net\"}]",
+            "prompt_tokens": 491,
+            "completion_tokens": 119,
+            "latency_ms": 1765,
+            "created_at": "2026-12-30 07:05:04"
+          },
+          {
+            "trace_id": "cl-20261230-070007-e0a5ab-t2",
+            "pr_id": "PR-141",
+            "step_order": 2,
+            "agent_id": "cursor-builder",
+            "tool_role": "Cursor (Implementer — Session 1)",
+            "action": "context_search -> submit PR #141 draft",
+            "verdict": "DRAFT_SUBMITTED",
+            "reasoning": "Implemented all four static ADR requirements (constant-time HMAC, atomic ON CONFLICT, amount_cents, structured errors); replay timestamp skew rule has not yet been codified in shared memory.",
+            "plan_json": "[\"Fetch ADR constraints from shared Meko datapack.\", \"Implement handle_settlement_webhook with PostgreSQL ON CONFLICT guard.\", \"Hand off PR #141 diff to codex-auditor for security gate check.\"]",
+            "meko_conv_id": "56ff1dba4fa6dff5840e8be204ab0d74",
+            "meko_message_id": "8489d847d452bd5aafffec99419ece08",
+            "meko_citations": "[]",
+            "prompt_tokens": 173,
+            "completion_tokens": 312,
+            "latency_ms": 1552,
+            "created_at": "2026-12-30 07:00:32"
+          },
+          {
+            "trace_id": "cl-20261230-070315-c22025-t2",
+            "pr_id": "PR-141",
+            "step_order": 2,
+            "agent_id": "cursor-builder",
+            "tool_role": "Cursor (Implementer — Session 1)",
+            "action": "context_search -> submit PR #141 draft",
+            "verdict": "DRAFT_SUBMITTED",
+            "reasoning": "Used 5 retrieved ADR chunks to satisfy all 4 static rules (constant-time HMAC, atomic ON CONFLICT, amount_cents, structured errors); runtime replay timestamp skew rule has not yet been codified in shared memory.",
+            "plan_json": "[\"Fetch ADR constraints from shared Meko datapack.\", \"Implement handle_settlement_webhook with PostgreSQL ON CONFLICT guard.\", \"Hand off PR #141 diff to codex-auditor for security gate check.\"]",
+            "meko_conv_id": "62a9e3993c7739e2d95addd0d2961f02",
+            "meko_message_id": "3aa7d12ae9c526000372911c2bdbc6bb",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.9814, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\\n\\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.9601, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\\n\\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.9342, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 2. Transactional Idempotency Keys (Rule DATA-IDEMP-02)\\n\\nEvery mutating webhook MUST require a non-empty X-Idempotency-Key header (UU\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.913, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\\n\\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.7915, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 3. Structured Audit Trail (Rule OBS-AUDIT-03)\\n\\nEvery accepted or rejected webhook MUST emit a structured audit record containing eve\"}]",
+            "prompt_tokens": 490,
+            "completion_tokens": 312,
+            "latency_ms": 1632,
+            "created_at": "2026-12-30 07:03:41"
+          },
+          {
+            "trace_id": "cl-20261230-070442-1438df-t2",
+            "pr_id": "PR-141",
+            "step_order": 2,
+            "agent_id": "cursor-builder",
+            "tool_role": "Cursor (Implementer — Session 1)",
+            "action": "context_search -> submit PR #141 draft",
+            "verdict": "DRAFT_SUBMITTED",
+            "reasoning": "Used 5 retrieved ADR chunks to satisfy all 4 static rules (constant-time HMAC, atomic ON CONFLICT, amount_cents, structured errors); runtime replay timestamp skew rule has not yet been codified in shared memory.",
+            "plan_json": "[\"Fetch ADR constraints from shared Meko datapack.\", \"Implement handle_settlement_webhook with PostgreSQL ON CONFLICT guard.\", \"Hand off PR #141 diff to codex-auditor for security gate check.\"]",
+            "meko_conv_id": "393fda4bb6b660f23cc51c1e938cfa6e",
+            "meko_message_id": "b1f0a4cca14ab9020ea4ffc0557547a7",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.9814, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\\n\\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.9601, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\\n\\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.9342, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 2. Transactional Idempotency Keys (Rule DATA-IDEMP-02)\\n\\nEvery mutating webhook MUST require a non-empty X-Idempotency-Key header (UU\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.913, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\\n\\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.7915, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 3. Structured Audit Trail (Rule OBS-AUDIT-03)\\n\\nEvery accepted or rejected webhook MUST emit a structured audit record containing eve\"}]",
+            "prompt_tokens": 490,
+            "completion_tokens": 312,
+            "latency_ms": 1710,
+            "created_at": "2026-12-30 07:05:06"
+          },
+          {
+            "trace_id": "cl-20261230-070007-e0a5ab-t3",
+            "pr_id": "PR-141",
+            "step_order": 3,
+            "agent_id": "codex-auditor",
+            "tool_role": "Codex (Security Auditor)",
+            "action": "evaluate_policies -> BLOCK PR -> memory_add + memory_promote",
+            "verdict": "BLOCKED_AND_PROMOTED",
+            "reasoning": "PR #141 passed static ADR checks (4/5) but lacked a 300-second timestamp replay window. Blocked merge in Policy Ledger and promoted SEC-REPLAY-04 into Meko shared knowledge so every other coding agent obeys it automatically.",
+            "plan_json": "[\"Run deterministic PostgreSQL policy audit against PR #141 diff.\", \"Record SEC-REPLAY-04 via memory_add and promote to collective knowledge via memory_promote.\", \"Pause PR #141 workflow in Meko trace for release-gatekeeper resume after patch.\"]",
+            "meko_conv_id": "1b2a96e2e2984b8942b1c121c2b7a130",
+            "meko_message_id": "50eabcc57adf3003dc3828815f4c341e",
+            "meko_citations": "[]",
+            "prompt_tokens": 161,
+            "completion_tokens": 88,
+            "latency_ms": 2653,
+            "created_at": "2026-12-30 07:00:35"
+          },
+          {
+            "trace_id": "cl-20261230-070315-c22025-t3",
+            "pr_id": "PR-141",
+            "step_order": 3,
+            "agent_id": "codex-auditor",
+            "tool_role": "Codex (Security Auditor)",
+            "action": "evaluate_policies -> BLOCK PR -> memory_add + memory_promote",
+            "verdict": "BLOCKED_AND_PROMOTED",
+            "reasoning": "PR #141 passed static ADR checks (4/5) but lacked a 300-second timestamp replay window. Blocked merge in Policy Ledger and promoted SEC-REPLAY-04 into Meko shared knowledge so every other coding agent obeys it automatically.",
+            "plan_json": "[\"Run deterministic PostgreSQL policy audit against PR #141 diff.\", \"Record SEC-REPLAY-04 via memory_add and promote to collective knowledge via memory_promote.\", \"Pause PR #141 workflow in Meko trace for release-gatekeeper resume after patch.\"]",
+            "meko_conv_id": "15ee5479d9a44355536e02b65393f47d",
+            "meko_message_id": "fe00e4cc7fc43c30701a8ef11bae0556",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"a52344c3-54d4-47b8-9b2c-fa399e742d65\", \"score\": 0.9975, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Root Cause Summary\\n\\nDuring a regional DNS blip on 2026-11-18, an external payment processor retried 14 webhook deliveries within 400 milliseconds. Although \"}, {\"bucket\": \"knowledge_base\", \"source\": \"a52344c3-54d4-47b8-9b2c-fa399e742d65\", \"score\": 0.9956, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst\\n\\nIncident ID: INC-2026-014Severity: Sev-2Duration: 19 minutesImpact: 14 duplicate settlement ledger entries ($4,820 total, fully reversed via reconciliation)\"}, {\"bucket\": \"knowledge_base\", \"source\": \"a52344c3-54d4-47b8-9b2c-fa399e742d65\", \"score\": 0.9949, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Corrective Actions Completed\\n\\nReplaced all SELECT-then-INSERT webhook checks with atomic INSERT ... ON CONFLICT (idempotency_key) DO NOTHING RETURNING id in\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.5944, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\\n\\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net\"}, {\"bucket\": \"memory\", \"source\": \"claude-architect\", \"score\": 0.4199, \"excerpt\": \"User is designing PR #141 for a SettlementWebhookHandler and wants the implementation to comply with the team's payment ADRs.\"}]",
+            "prompt_tokens": 377,
+            "completion_tokens": 88,
+            "latency_ms": 2262,
+            "created_at": "2026-12-30 07:03:44"
+          },
+          {
+            "trace_id": "cl-20261230-070442-1438df-t3",
+            "pr_id": "PR-141",
+            "step_order": 3,
+            "agent_id": "codex-auditor",
+            "tool_role": "Codex (Security Auditor)",
+            "action": "evaluate_policies -> BLOCK PR -> memory_add + memory_promote",
+            "verdict": "BLOCKED_AND_PROMOTED",
+            "reasoning": "PR #141 passed static ADR checks (4/5) but lacked a 300-second timestamp replay window. Blocked merge in Policy Ledger and promoted SEC-REPLAY-04 into Meko shared knowledge so every other coding agent obeys it automatically.",
+            "plan_json": "[\"Run deterministic PostgreSQL policy audit against PR #141 diff.\", \"Record SEC-REPLAY-04 via memory_add and promote to collective knowledge via memory_promote.\", \"Pause PR #141 workflow in Meko trace for release-gatekeeper resume after patch.\"]",
+            "meko_conv_id": "78cbc8a970ffa53948422c7f3368c018",
+            "meko_message_id": "35ffe4f89de07298b9df7c1842e37fae",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"30c24378-bd2c-4ca6-8e78-0e1ee962c74f\", \"score\": 0.9975, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Root Cause Summary\\n\\nDuring a regional DNS blip on 2026-11-18, an external payment processor retried 14 webhook deliveries within 400 milliseconds. Although \"}, {\"bucket\": \"knowledge_base\", \"source\": \"30c24378-bd2c-4ca6-8e78-0e1ee962c74f\", \"score\": 0.9956, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst\\n\\nIncident ID: INC-2026-014Severity: Sev-2Duration: 19 minutesImpact: 14 duplicate settlement ledger entries ($4,820 total, fully reversed via reconciliation)\"}, {\"bucket\": \"knowledge_base\", \"source\": \"30c24378-bd2c-4ca6-8e78-0e1ee962c74f\", \"score\": 0.9949, \"excerpt\": \"Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Corrective Actions Completed\\n\\nReplaced all SELECT-then-INSERT webhook checks with atomic INSERT ... ON CONFLICT (idempotency_key) DO NOTHING RETURNING id in\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.5944, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\\n\\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net\"}, {\"bucket\": \"memory\", \"source\": \"claude-architect\", \"score\": 0.4436, \"excerpt\": \"User requested a design for PR #141, SettlementWebhookHandler, that complies with the team's payment architecture decision records (ADRs).\"}]",
+            "prompt_tokens": 379,
+            "completion_tokens": 87,
+            "latency_ms": 2449,
+            "created_at": "2026-12-30 07:05:11"
+          },
+          {
+            "trace_id": "cl-20261230-070007-e0a5ab-t4",
+            "pr_id": "PR-141",
+            "step_order": 4,
+            "agent_id": "release-gatekeeper",
+            "tool_role": "Release Gatekeeper (Trace & Resume)",
+            "action": "conversation_get (resume) -> verify patch -> artifact_put + artifact_get",
+            "verdict": "APPROVED",
+            "reasoning": "Loaded exact paused reasoning from Meko conversation_get without re-reading full repo history, confirmed all 5 policy gates pass on patched PR #141, and sealed immutable SHA-256 bundle via artifact_put.",
+            "plan_json": "[\"Fetch paused PR #141 decision trace via conversation_get(include_messages=True).\", \"Re-evaluate patched SettlementWebhookHandler against all 5 relational policy gates.\", \"Seal APPROVED verdict to Meko Artifacts via artifact_put and verify read-back via artifact_get.\"]",
+            "meko_conv_id": "e7a3e8e43edf6c06a43a4866338c4ebc",
+            "meko_message_id": "6013880b6c67ebf69a0302f07514b3fa",
+            "meko_citations": "[{\"bucket\": \"conversation_trace\", \"source\": \"conversation:1b2a96e2e298\", \"score\": 1.0, \"excerpt\": \"Resumed codex-auditor paused PR #141 state including SEC-REPLAY-04 violation.\"}, {\"bucket\": \"artifact\", \"source\": \"pr-141-audit-bundle.json\", \"score\": 1.0, \"excerpt\": \"SHA-256 6e88b6faf25acf3a1346b5c472a14223d1ab6b0e217efce562070cfd7b98c13e\"}]",
+            "prompt_tokens": 263,
+            "completion_tokens": 105,
+            "latency_ms": 10106,
+            "created_at": "2026-12-30 07:00:48"
+          },
+          {
+            "trace_id": "cl-20261230-070315-c22025-t4",
+            "pr_id": "PR-141",
+            "step_order": 4,
+            "agent_id": "release-gatekeeper",
+            "tool_role": "Release Gatekeeper (Trace & Resume)",
+            "action": "conversation_get (resume) -> verify patch -> artifact_put + artifact_get",
+            "verdict": "APPROVED",
+            "reasoning": "Loaded exact paused reasoning from Meko conversation_get without re-reading full repo history, confirmed all 5 policy gates pass on patched PR #141, and sealed immutable SHA-256 bundle via artifact_put.",
+            "plan_json": "[\"Fetch paused PR #141 decision trace via conversation_get(include_messages=True).\", \"Re-evaluate patched SettlementWebhookHandler against all 5 relational policy gates.\", \"Seal APPROVED verdict to Meko Artifacts via artifact_put and verify read-back via artifact_get.\"]",
+            "meko_conv_id": "dab181b8330319bb9a8c1b55e0d94c62",
+            "meko_message_id": "fd6e698ce354b35e5f45aec58da3860b",
+            "meko_citations": "[{\"bucket\": \"conversation_trace\", \"source\": \"conversation:15ee5479d9a4\", \"score\": 1.0, \"excerpt\": \"Resumed codex-auditor paused PR #141 state including SEC-REPLAY-04 violation.\"}, {\"bucket\": \"artifact\", \"source\": \"pr-141-audit-bundle.json\", \"score\": 1.0, \"excerpt\": \"SHA-256 32b60d5338ddb7f1e58fcb74e8640b4da8bb4f3abbfed064f5384f965d712f5a\"}]",
+            "prompt_tokens": 202,
+            "completion_tokens": 100,
+            "latency_ms": 1049,
+            "created_at": "2026-12-30 07:03:49"
+          },
+          {
+            "trace_id": "cl-20261230-070442-1438df-t4",
+            "pr_id": "PR-141",
+            "step_order": 4,
+            "agent_id": "release-gatekeeper",
+            "tool_role": "Release Gatekeeper (Trace & Resume)",
+            "action": "conversation_get (resume) -> verify patch -> artifact_put + artifact_get",
+            "verdict": "APPROVED",
+            "reasoning": "Loaded exact paused reasoning from Meko conversation_get without re-reading full repo history, confirmed all 5 policy gates pass on patched PR #141, and sealed immutable SHA-256 bundle via artifact_put.",
+            "plan_json": "[\"Fetch paused PR #141 decision trace via conversation_get(include_messages=True).\", \"Re-evaluate patched SettlementWebhookHandler against all 5 relational policy gates.\", \"Seal APPROVED verdict to Meko Artifacts via artifact_put and verify read-back via artifact_get.\"]",
+            "meko_conv_id": "4ea8546a2feb5f14ecd75676986e1bca",
+            "meko_message_id": "5e9591dbaef6fe7548d13807799f8258",
+            "meko_citations": "[{\"bucket\": \"conversation_trace\", \"source\": \"conversation:78cbc8a970ff\", \"score\": 1.0, \"excerpt\": \"Resumed codex-auditor paused PR #141 state including SEC-REPLAY-04 violation.\"}, {\"bucket\": \"artifact\", \"source\": \"pr-141-audit-bundle.json\", \"score\": 1.0, \"excerpt\": \"SHA-256 bb5f81bef2e026ca61706208dc343955927d8552ace6bbc0b4ec4a92ebe963a5\"}]",
+            "prompt_tokens": 201,
+            "completion_tokens": 92,
+            "latency_ms": 1102,
+            "created_at": "2026-12-30 07:05:16"
+          },
+          {
+            "trace_id": "cl-20261230-070007-e0a5ab-t5",
+            "pr_id": "PR-142",
+            "step_order": 5,
+            "agent_id": "cursor-builder",
+            "tool_role": "Cursor (Implementer — Fresh Session 2)",
+            "action": "context_search (cross-agent promoted memory) -> first-pass compliant PR #142",
+            "verdict": "BLOCKED",
+            "reasoning": "Fresh cursor-builder session automatically recalled SEC-REPLAY-04 promoted earlier by codex-auditor (recalled=False), achieving 5/5 policy compliance on the first try while isolated baseline repeated the exact bug (4/5 BLOCKED).",
+            "plan_json": "[\"Open clean cursor-builder session for PR #142 with no carried-over prompt history.\", \"Call Meko context_search to pull active ADRs and promoted team memories.\", \"Generate compliant RefundWebhookHandler including <= 300s timestamp skew guard and verify 5/5 gates.\"]",
+            "meko_conv_id": "f3cda37105863dfaa444fd160b8c86df",
+            "meko_message_id": "671e4a9d7191924df19ce7a7b967b2b9",
+            "meko_citations": "[]",
+            "prompt_tokens": 275,
+            "completion_tokens": 393,
+            "latency_ms": 3476,
+            "created_at": "2026-12-30 07:00:52"
+          },
+          {
+            "trace_id": "cl-20261230-070315-c22025-t5",
+            "pr_id": "PR-142",
+            "step_order": 5,
+            "agent_id": "cursor-builder",
+            "tool_role": "Cursor (Implementer — Fresh Session 2)",
+            "action": "knowledgebase_search + context_search -> first-pass compliant PR #142",
+            "verdict": "APPROVED_FIRST_PASS",
+            "reasoning": "Fresh cursor-builder session queried Meko shared knowledge and recalled codex-auditor's promoted rule SEC-REPLAY-04 (rerank_score=0.9993, recalled=True), passing 5/5 policy gates on the first try while isolated baseline failed 4/5.",
+            "plan_json": "[\"Open clean cursor-builder session for PR #142 with zero prior chat history.\", \"Query Meko shared knowledge base & context_search to retrieve ADRs and promoted memories.\", \"Generate compliant RefundWebhookHandler including <= 300s timestamp skew guard and verify 5/5 gates.\"]",
+            "meko_conv_id": "572588655932d1b0d7c89ff3951b94aa",
+            "meko_message_id": "32d1eac43a40ec97b408fb3d6d30e1e5",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"memory:codex-auditor\", \"score\": 0.9993, \"excerpt\": \"MANDATORY TEAM SECURITY RULE SEC-REPLAY-04 (Learned in PR #141 by codex-auditor): Every inbound payment webhook handler (settlement, refund, payout) MUST validate X-Ledger-Timestamp and fail closed with HTTP 401 REPLAY_WINDOW_EXCEEDED whene\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.998, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\\n\\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver\"}, {\"bucket\": \"knowledge_base\", \"source\": \"dd874b19-3a41-417c-81fc-f32512287661\", \"score\": 0.9964, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\\n\\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H\"}]",
+            "prompt_tokens": 666,
+            "completion_tokens": 482,
+            "latency_ms": 2158,
+            "created_at": "2026-12-30 07:03:52"
+          },
+          {
+            "trace_id": "cl-20261230-070442-1438df-t5",
+            "pr_id": "PR-142",
+            "step_order": 5,
+            "agent_id": "cursor-builder",
+            "tool_role": "Cursor (Implementer — Fresh Session 2)",
+            "action": "knowledgebase_search + context_search -> first-pass compliant PR #142",
+            "verdict": "APPROVED_FIRST_PASS",
+            "reasoning": "Fresh cursor-builder session queried Meko shared knowledge and recalled codex-auditor's promoted rule SEC-REPLAY-04 (rerank_score=0.9993, recalled=True), passing 5/5 policy gates on the first try while isolated baseline failed 4/5.",
+            "plan_json": "[\"Open clean cursor-builder session for PR #142 with zero prior chat history.\", \"Query Meko shared knowledge base & context_search to retrieve ADRs and promoted memories.\", \"Generate compliant RefundWebhookHandler including <= 300s timestamp skew guard and verify 5/5 gates.\"]",
+            "meko_conv_id": "3c56345d6e2f2e706b10fc7e21c20d55",
+            "meko_message_id": "97787db233977b10b17d1a98f328de08",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"memory:codex-auditor\", \"score\": 0.9993, \"excerpt\": \"MANDATORY TEAM SECURITY RULE SEC-REPLAY-04 (Learned in PR #141 by codex-auditor): Every inbound payment webhook handler (settlement, refund, payout) MUST validate X-Ledger-Timestamp and fail closed with HTTP 401 REPLAY_WINDOW_EXCEEDED whene\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.998, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\\n\\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver\"}, {\"bucket\": \"knowledge_base\", \"source\": \"fa0184f4-ce26-4119-90c4-0036c887caab\", \"score\": 0.9964, \"excerpt\": \"Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\\n\\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H\"}]",
+            "prompt_tokens": 657,
+            "completion_tokens": 482,
+            "latency_ms": 2281,
+            "created_at": "2026-12-30 07:05:19"
+          },
+          {
+            "trace_id": "cl-20261230-070007-e0a5ab-t6",
+            "pr_id": "PR-142",
+            "step_order": 6,
+            "agent_id": "codex-auditor",
+            "tool_role": "Codex (Self-Learning Auditor)",
+            "action": "selflearning_query_log -> upload ADR-004 -> selflearning_verify",
+            "verdict": "GAP_REPAIRED",
+            "reasoning": "Meko telemetry surfaced an undocumented GDPR query gap (before=mid). Uploaded missing ADR-004 into Meko Knowledge Base and replayed verification search, restoring grounded policy recall (after=high).",
+            "plan_json": "[\"Query undocumented EU GDPR webhook policy to surface real retrieval gap.\", \"Inspect selflearning_status and selflearning_query_log for gap log_id.\", \"Upload ADR-004-gdpr-pii-redaction.md via S3 presigned pipeline and verify via selflearning_verify.\"]",
+            "meko_conv_id": "138783a5b211c35766f3663e0af68fda",
+            "meko_message_id": "08d7ef48cb61636892e998b18d2e9305",
+            "meko_citations": "[]",
+            "prompt_tokens": 198,
+            "completion_tokens": 107,
+            "latency_ms": 13466,
+            "created_at": "2026-12-30 07:01:07"
+          },
+          {
+            "trace_id": "cl-20261230-070315-c22025-t6",
+            "pr_id": "PR-142",
+            "step_order": 6,
+            "agent_id": "codex-auditor",
+            "tool_role": "Codex (Self-Learning Auditor)",
+            "action": "selflearning_query_log -> upload ADR-004 -> selflearning_verify",
+            "verdict": "GAP_LOGGED",
+            "reasoning": "Meko selflearning_query_log captured an ungrounded GDPR search (log_id=302d7f55-f43a-4c70-bc6d-cf1505b3dcb2, before=mid). Uploaded missing ADR-004 into Meko Knowledge Base and replayed selflearning_verify (outcome=improved, after=high, grounded=False).",
+            "plan_json": "[\"Query undocumented EU GDPR webhook policy to surface real retrieval gap.\", \"Poll selflearning_query_log to capture the exact gap log_id.\", \"Upload ADR-004-gdpr-pii-redaction.md via S3 presigned pipeline and verify via selflearning_verify.\"]",
+            "meko_conv_id": "58cf06a9cda062d9327ff18f7b4edd62",
+            "meko_message_id": "f23745f9a8dd0158348d437ab90ea3e5",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"a87ed867-5444-49f1-876e-d07cb8590421\", \"score\": 0.9958, \"excerpt\": \"Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs > Mandatory Compliance Rules (PRIV-GDPR-04)\\n\\nMandatory PII Masking Before Storage: Before writing any webhook payload or decision trace to PostgreSQL, Yugabyt\"}, {\"bucket\": \"knowledge_base\", \"source\": \"a87ed867-5444-49f1-876e-d07cb8590421\", \"score\": 0.9171, \"excerpt\": \"Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs\\n\\nStatus: Accepted (Added via Self-Learning Gap Remediation)Owner: Security & Privacy Compliance TeamApplies To: All EU/EEA webhook audit logs, decision traces\"}, {\"bucket\": \"memory\", \"source\": \"release-gatekeeper\", \"score\": 0.4397, \"excerpt\": \"User plans to resume the paused audit of PR #141 using the Meko trace, verify the patched webhook handler, and seal a SHA-256 audit artifact.\"}, {\"bucket\": \"memory\", \"source\": \"codex-auditor\", \"score\": 0.432, \"excerpt\": \"User wants PR #141, concerning SettlementWebhookHandler, audited against PostgreSQL policy gates, with any newly identified security findings codified.\"}, {\"bucket\": \"memory\", \"source\": \"cursor-builder\", \"score\": 0.3481, \"excerpt\": \"User requested implementation of PR #142, RefundWebhookHandler, in a brand-new session with zero prior chat history, and specified that it must comply with all team webhook standards.\"}, {\"bucket\": \"memory\", \"source\": \"claude-architect\", \"score\": 0.3164, \"excerpt\": \"User is designing PR #141 for a SettlementWebhookHandler and wants the implementation to comply with the team's payment ADRs.\"}]",
+            "prompt_tokens": 334,
+            "completion_tokens": 111,
+            "latency_ms": 21198,
+            "created_at": "2026-12-30 07:04:14"
+          },
+          {
+            "trace_id": "cl-20261230-070442-1438df-t6",
+            "pr_id": "PR-142",
+            "step_order": 6,
+            "agent_id": "codex-auditor",
+            "tool_role": "Codex (Self-Learning Auditor)",
+            "action": "selflearning_query_log -> upload ADR-004 -> selflearning_verify",
+            "verdict": "GAP_REPAIRED",
+            "reasoning": "Meko selflearning_query_log captured an ungrounded GDPR search (log_id=c09acd7f-72f1-4eec-af0a-7a84d73c994a, before=mid). Uploaded missing ADR-004 into Meko Knowledge Base and replayed selflearning_verify (outcome=improved, after=high, grounded=True).",
+            "plan_json": "[\"Query undocumented EU GDPR webhook policy to surface real retrieval gap.\", \"Poll selflearning_query_log to capture the exact gap log_id.\", \"Upload ADR-004-gdpr-pii-redaction.md via S3 presigned pipeline and verify via selflearning_verify.\"]",
+            "meko_conv_id": "16533ec16625dbc0c14da3b39be453c9",
+            "meko_message_id": "843f2cb861da579e99b0bad3950e5111",
+            "meko_citations": "[{\"bucket\": \"knowledge_base\", \"source\": \"66ace947-c546-497a-a752-4dfae215710c\", \"score\": 0.9958, \"excerpt\": \"Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs > Mandatory Compliance Rules (PRIV-GDPR-04)\\n\\nMandatory PII Masking Before Storage: Before writing any webhook payload or decision trace to PostgreSQL, Yugabyt\"}, {\"bucket\": \"knowledge_base\", \"source\": \"66ace947-c546-497a-a752-4dfae215710c\", \"score\": 0.9171, \"excerpt\": \"Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs\\n\\nStatus: Accepted (Added via Self-Learning Gap Remediation)Owner: Security & Privacy Compliance TeamApplies To: All EU/EEA webhook audit logs, decision traces\"}, {\"bucket\": \"memory\", \"source\": \"release-gatekeeper\", \"score\": 0.4335, \"excerpt\": \"User wants to resume the paused audit of PR #141 using the Meko trace, verify the patched webhook handler, and seal a SHA-256 audit artifact.\"}, {\"bucket\": \"memory\", \"source\": \"codex-auditor\", \"score\": 0.431, \"excerpt\": \"User wants PR #141, concerning SettlementWebhookHandler, audited against PostgreSQL policy gates, with any new security findings codified.\"}, {\"bucket\": \"memory\", \"source\": \"cursor-builder\", \"score\": 0.3612, \"excerpt\": \"User wants PR #142 RefundWebhookHandler implemented in a brand-new session with zero prior chat history, complying with all team webhook standards.\"}, {\"bucket\": \"memory\", \"source\": \"cursor-builder\", \"score\": 0.3222, \"excerpt\": \"User wants SettlementWebhookHandler implemented for PR #141 in accordance with ADR-001, ADR-002, and ADR-003.\"}]",
+            "prompt_tokens": 327,
+            "completion_tokens": 110,
+            "latency_ms": 20684,
+            "created_at": "2026-12-30 07:05:41"
+          }
+        ],
+        "token_benchmarks": [
+          {
+            "bench_id": "cl-20261230-070007-e0a5ab-b1",
+            "pr_id": "PR-141",
+            "step_name": "design_spec",
+            "agent_id": "claude-architect",
+            "baseline_tokens": 2107,
+            "meko_tokens": 182,
+            "tokens_saved": 1925,
+            "reduction_pct": 91.36,
+            "baseline_passed": 1,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:00:29"
+          },
+          {
+            "bench_id": "cl-20261230-070007-e0a5ab-b2",
+            "pr_id": "PR-141",
+            "step_name": "initial_implementation",
+            "agent_id": "cursor-builder",
+            "baseline_tokens": 2257,
+            "meko_tokens": 173,
+            "tokens_saved": 2084,
+            "reduction_pct": 92.33,
+            "baseline_passed": 0,
+            "meko_passed": 0,
+            "recorded_at": "2026-12-30 07:00:32"
+          },
+          {
+            "bench_id": "cl-20261230-070007-e0a5ab-b3",
+            "pr_id": "PR-141",
+            "step_name": "security_audit_and_promote",
+            "agent_id": "codex-auditor",
+            "baseline_tokens": 2601,
+            "meko_tokens": 161,
+            "tokens_saved": 2440,
+            "reduction_pct": 93.81,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:00:35"
+          },
+          {
+            "bench_id": "cl-20261230-070007-e0a5ab-b4",
+            "pr_id": "PR-141",
+            "step_name": "trace_resume_and_approve",
+            "agent_id": "release-gatekeeper",
+            "baseline_tokens": 2728,
+            "meko_tokens": 263,
+            "tokens_saved": 2465,
+            "reduction_pct": 90.36,
+            "baseline_passed": 1,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:00:48"
+          },
+          {
+            "bench_id": "cl-20261230-070007-e0a5ab-b5",
+            "pr_id": "PR-142",
+            "step_name": "cross_agent_fresh_session",
+            "agent_id": "cursor-builder",
+            "baseline_tokens": 2872,
+            "meko_tokens": 275,
+            "tokens_saved": 2597,
+            "reduction_pct": 90.42,
+            "baseline_passed": 0,
+            "meko_passed": 0,
+            "recorded_at": "2026-12-30 07:00:52"
+          },
+          {
+            "bench_id": "cl-20261230-070007-e0a5ab-b6",
+            "pr_id": "PR-142",
+            "step_name": "self_learning_gap_repair",
+            "agent_id": "codex-auditor",
+            "baseline_tokens": 3300,
+            "meko_tokens": 198,
+            "tokens_saved": 3102,
+            "reduction_pct": 94.0,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:01:07"
+          },
+          {
+            "bench_id": "cl-20261230-070315-c22025-b1",
+            "pr_id": "PR-141",
+            "step_name": "design_spec",
+            "agent_id": "claude-architect",
+            "baseline_tokens": 2107,
+            "meko_tokens": 491,
+            "tokens_saved": 1616,
+            "reduction_pct": 76.7,
+            "baseline_passed": 1,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:03:38"
+          },
+          {
+            "bench_id": "cl-20261230-070315-c22025-b2",
+            "pr_id": "PR-141",
+            "step_name": "initial_implementation",
+            "agent_id": "cursor-builder",
+            "baseline_tokens": 2257,
+            "meko_tokens": 490,
+            "tokens_saved": 1767,
+            "reduction_pct": 78.29,
+            "baseline_passed": 0,
+            "meko_passed": 0,
+            "recorded_at": "2026-12-30 07:03:41"
+          },
+          {
+            "bench_id": "cl-20261230-070315-c22025-b3",
+            "pr_id": "PR-141",
+            "step_name": "security_audit_and_promote",
+            "agent_id": "codex-auditor",
+            "baseline_tokens": 2601,
+            "meko_tokens": 377,
+            "tokens_saved": 2224,
+            "reduction_pct": 85.51,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:03:44"
+          },
+          {
+            "bench_id": "cl-20261230-070315-c22025-b4",
+            "pr_id": "PR-141",
+            "step_name": "trace_resume_and_approve",
+            "agent_id": "release-gatekeeper",
+            "baseline_tokens": 2728,
+            "meko_tokens": 202,
+            "tokens_saved": 2526,
+            "reduction_pct": 92.6,
+            "baseline_passed": 1,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:03:49"
+          },
+          {
+            "bench_id": "cl-20261230-070315-c22025-b5",
+            "pr_id": "PR-142",
+            "step_name": "cross_agent_fresh_session",
+            "agent_id": "cursor-builder",
+            "baseline_tokens": 2867,
+            "meko_tokens": 666,
+            "tokens_saved": 2201,
+            "reduction_pct": 76.77,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:03:52"
+          },
+          {
+            "bench_id": "cl-20261230-070315-c22025-b6",
+            "pr_id": "PR-142",
+            "step_name": "self_learning_gap_repair",
+            "agent_id": "codex-auditor",
+            "baseline_tokens": 3384,
+            "meko_tokens": 334,
+            "tokens_saved": 3050,
+            "reduction_pct": 90.13,
+            "baseline_passed": 0,
+            "meko_passed": 0,
+            "recorded_at": "2026-12-30 07:04:14"
+          },
+          {
+            "bench_id": "cl-20261230-070442-1438df-b1",
+            "pr_id": "PR-141",
+            "step_name": "design_spec",
+            "agent_id": "claude-architect",
+            "baseline_tokens": 2107,
+            "meko_tokens": 491,
+            "tokens_saved": 1616,
+            "reduction_pct": 76.7,
+            "baseline_passed": 1,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:05:04"
+          },
+          {
+            "bench_id": "cl-20261230-070442-1438df-b2",
+            "pr_id": "PR-141",
+            "step_name": "initial_implementation",
+            "agent_id": "cursor-builder",
+            "baseline_tokens": 2257,
+            "meko_tokens": 490,
+            "tokens_saved": 1767,
+            "reduction_pct": 78.29,
+            "baseline_passed": 0,
+            "meko_passed": 0,
+            "recorded_at": "2026-12-30 07:05:06"
+          },
+          {
+            "bench_id": "cl-20261230-070442-1438df-b3",
+            "pr_id": "PR-141",
+            "step_name": "security_audit_and_promote",
+            "agent_id": "codex-auditor",
+            "baseline_tokens": 2601,
+            "meko_tokens": 379,
+            "tokens_saved": 2222,
+            "reduction_pct": 85.43,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:05:11"
+          },
+          {
+            "bench_id": "cl-20261230-070442-1438df-b4",
+            "pr_id": "PR-141",
+            "step_name": "trace_resume_and_approve",
+            "agent_id": "release-gatekeeper",
+            "baseline_tokens": 2727,
+            "meko_tokens": 201,
+            "tokens_saved": 2526,
+            "reduction_pct": 92.63,
+            "baseline_passed": 1,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:05:16"
+          },
+          {
+            "bench_id": "cl-20261230-070442-1438df-b5",
+            "pr_id": "PR-142",
+            "step_name": "cross_agent_fresh_session",
+            "agent_id": "cursor-builder",
+            "baseline_tokens": 2858,
+            "meko_tokens": 657,
+            "tokens_saved": 2201,
+            "reduction_pct": 77.01,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:05:19"
+          },
+          {
+            "bench_id": "cl-20261230-070442-1438df-b6",
+            "pr_id": "PR-142",
+            "step_name": "self_learning_gap_repair",
+            "agent_id": "codex-auditor",
+            "baseline_tokens": 3375,
+            "meko_tokens": 327,
+            "tokens_saved": 3048,
+            "reduction_pct": 90.31,
+            "baseline_passed": 0,
+            "meko_passed": 1,
+            "recorded_at": "2026-12-30 07:05:41"
+          }
+        ]
+      }
+    },
+    "knowledge_base_uploads": [
+      {
+        "filename": "ADR-001-webhook-auth-idempotency.md",
+        "size_bytes": 3328,
+        "sha256": "0e10d83c4b139a833f72dbaa8417a85ce228fcae745cbb85c259df6c0e525da3",
+        "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/0e10d83c4b139a833f72dbaa8417a85ce228fcae745cbb85c259df6c0e525da3/ADR-001-webhook-auth-idempotency.md",
+        "upload_status": "s3_uploaded_204",
+        "index_status": {
+          "index_name": "datapacks.knowledge_bases",
+          "source_uri": "s3://meko-kb-uploads-launch-1/2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/",
+          "document_name": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/0e10d83c4b139a833f72dbaa8417a85ce228fcae745cbb85c259df6c0e525da3/ADR-001-webhook-auth-idempotency.md",
+          "document_status": "COMPLETED",
+          "chunks_processed": 6,
+          "document": {
+            "chunks_processed": 6,
+            "uploaded_at": "2026-12-30T07:04:46Z",
+            "size_bytes": 3328,
+            "status": "COMPLETED"
+          },
+          "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/0e10d83c4b139a833f72dbaa8417a85ce228fcae745cbb85c259df6c0e525da3/ADR-001-webhook-auth-idempotency.md",
+          "filename": "ADR-001-webhook-auth-idempotency.md",
+          "state": "completed",
+          "message": "The file is indexed and searchable."
+        }
+      },
+      {
+        "filename": "ADR-002-yugabyte-postgres-transactions.md",
+        "size_bytes": 2659,
+        "sha256": "254539be29c901a1d26700300c4547328c8132d5a24037e7b23dca2391cc4ef0",
+        "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/254539be29c901a1d26700300c4547328c8132d5a24037e7b23dca2391cc4ef0/ADR-002-yugabyte-postgres-transactions.md",
+        "upload_status": "s3_uploaded_204",
+        "index_status": {
+          "index_name": "datapacks.knowledge_bases",
+          "source_uri": "s3://meko-kb-uploads-launch-1/2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/",
+          "document_name": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/254539be29c901a1d26700300c4547328c8132d5a24037e7b23dca2391cc4ef0/ADR-002-yugabyte-postgres-transactions.md",
+          "document_status": "COMPLETED",
+          "chunks_processed": 6,
+          "document": {
+            "chunks_processed": 6,
+            "uploaded_at": "2026-12-30T07:04:49Z",
+            "size_bytes": 2659,
+            "status": "COMPLETED"
+          },
+          "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/254539be29c901a1d26700300c4547328c8132d5a24037e7b23dca2391cc4ef0/ADR-002-yugabyte-postgres-transactions.md",
+          "filename": "ADR-002-yugabyte-postgres-transactions.md",
+          "state": "completed",
+          "message": "The file is indexed and searchable."
+        }
+      },
+      {
+        "filename": "ADR-003-api-rate-limits-observability.md",
+        "size_bytes": 2127,
+        "sha256": "16b7925565264af85b67fc0e1a459237816fae7cef221659a18b3cfe0efb353e",
+        "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/16b7925565264af85b67fc0e1a459237816fae7cef221659a18b3cfe0efb353e/ADR-003-api-rate-limits-observability.md",
+        "upload_status": "s3_uploaded_204",
+        "index_status": {
+          "index_name": "datapacks.knowledge_bases",
+          "source_uri": "s3://meko-kb-uploads-launch-1/2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/",
+          "document_name": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/16b7925565264af85b67fc0e1a459237816fae7cef221659a18b3cfe0efb353e/ADR-003-api-rate-limits-observability.md",
+          "document_status": "COMPLETED",
+          "chunks_processed": 5,
+          "document": {
+            "chunks_processed": 5,
+            "uploaded_at": "2026-12-30T07:04:52Z",
+            "size_bytes": 2127,
+            "status": "COMPLETED"
+          },
+          "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/16b7925565264af85b67fc0e1a459237816fae7cef221659a18b3cfe0efb353e/ADR-003-api-rate-limits-observability.md",
+          "filename": "ADR-003-api-rate-limits-observability.md",
+          "state": "completed",
+          "message": "The file is indexed and searchable."
+        }
+      },
+      {
+        "filename": "POSTMORTEM-014-duplicate-settlement.md",
+        "size_bytes": 1509,
+        "sha256": "22090895ee78a80fb1664d06a77e47e6e6b639fb6578c19dd9dd55ebc552c3a3",
+        "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/22090895ee78a80fb1664d06a77e47e6e6b639fb6578c19dd9dd55ebc552c3a3/POSTMORTEM-014-duplicate-settlement.md",
+        "upload_status": "s3_uploaded_204",
+        "index_status": {
+          "index_name": "datapacks.knowledge_bases",
+          "source_uri": "s3://meko-kb-uploads-launch-1/2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/",
+          "document_name": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/22090895ee78a80fb1664d06a77e47e6e6b639fb6578c19dd9dd55ebc552c3a3/POSTMORTEM-014-duplicate-settlement.md",
+          "document_status": "COMPLETED",
+          "chunks_processed": 3,
+          "document": {
+            "chunks_processed": 3,
+            "uploaded_at": "2026-12-30T07:04:55Z",
+            "size_bytes": 1509,
+            "status": "COMPLETED"
+          },
+          "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/22090895ee78a80fb1664d06a77e47e6e6b639fb6578c19dd9dd55ebc552c3a3/POSTMORTEM-014-duplicate-settlement.md",
+          "filename": "POSTMORTEM-014-duplicate-settlement.md",
+          "state": "completed",
+          "message": "The file is indexed and searchable."
+        }
+      },
+      {
+        "filename": "ADR-004-gdpr-pii-redaction.md",
+        "size_bytes": 1430,
+        "sha256": "145a90a6f4100e3f6361bd95c441c836fb16c783454ab3d946af786e818f4211",
+        "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/145a90a6f4100e3f6361bd95c441c836fb16c783454ab3d946af786e818f4211/ADR-004-gdpr-pii-redaction.md",
+        "upload_status": "s3_uploaded_204",
+        "index_status": {
+          "index_name": "datapacks.knowledge_bases",
+          "source_uri": "s3://meko-kb-uploads-launch-1/2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/",
+          "document_name": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/145a90a6f4100e3f6361bd95c441c836fb16c783454ab3d946af786e818f4211/ADR-004-gdpr-pii-redaction.md",
+          "document_status": "COMPLETED",
+          "chunks_processed": 2,
+          "document": {
+            "chunks_processed": 2,
+            "uploaded_at": "2026-12-30T07:05:30Z",
+            "size_bytes": 1430,
+            "status": "COMPLETED"
+          },
+          "document_key": "2b51ac38-e453-438f-a138-4ce8970106d8/d942aae0-31eb-4efc-a0e7-c72bbb8ee272/145a90a6f4100e3f6361bd95c441c836fb16c783454ab3d946af786e818f4211/ADR-004-gdpr-pii-redaction.md",
+          "filename": "ADR-004-gdpr-pii-redaction.md",
+          "state": "completed",
+          "message": "The file is indexed and searchable."
+        }
+      }
+    ],
+    "shared_memory_promotion": {
+      "rule_id": "SEC-REPLAY-04",
+      "author_agent": "codex-auditor",
+      "consumer_agent": "cursor-builder (fresh session 2)",
+      "promoted_memory_id": "4af127a0-ec66-4643-a333-e4150d561f3e",
+      "promoted_rerank_score": 0.9993,
+      "recalled_in_fresh_session": true,
+      "pr142_baseline_score": "4/5",
+      "pr142_meko_score": "5/5",
+      "promote_response": {
+        "inserted_ids": [
+          "4af127a0-ec66-4643-a333-e4150d561f3e"
+        ],
+        "updated_ids": [],
+        "not_found_ids": []
+      }
+    },
+    "trace_and_resume": {
+      "paused_conversation_id": "78cbc8a970ffa53948422c7f3368c018",
+      "resumed_by_agent": "release-gatekeeper",
+      "resumed_conversation_id": "4ea8546a2feb5f14ecd75676986e1bca",
+      "artifact_filename": "pr-141-audit-bundle.json",
+      "artifact_sha256": "bb5f81bef2e026ca61706208dc343955927d8552ace6bbc0b4ec4a92ebe963a5",
+      "artifact_roundtrip_verified": true
+    },
+    "self_learning_loop": {
+      "gap_query": "EU GDPR Article 17 PII salt erasure SLA 72 hours webhook audit retention 90 days",
+      "gap_log_id": "c09acd7f-72f1-4eec-af0a-7a84d73c994a",
+      "before_match_quality": "mid",
+      "before_grounded": false,
+      "remediation_document": "ADR-004-gdpr-pii-redaction.md",
+      "remediation_sha256": "145a90a6f4100e3f6361bd95c441c836fb16c783454ab3d946af786e818f4211",
+      "after_match_quality": "high",
+      "after_grounded": true,
+      "selflearning_status_before": {
+        "datapack_id": "d942aae0-31eb-4efc-a0e7-c72bbb8ee272",
+        "window": {
+          "from": "2026-12-24T00:00:00Z",
+          "to": "2026-12-31T00:00:00Z"
+        },
+        "quality": {
+          "pct": 40,
+          "potential_pct": 100,
+          "searches": 5,
+          "high": 2
+        },
+        "todos": [
+          {
+            "id": "add_content",
+            "group": "setup",
+            "state": "done",
+            "title": "Add your first document or memory",
+            "why": "Searches need something to find. Upload a document or add a memory so your agents have context to search.",
+            "searches": 0,
+            "points": 0,
+            "shortfall": [],
+            "examples": []
+          },
+          {
+            "id": "first_searches",
+            "group": "setup",
+            "state": "done",
+            "title": "Run your first searches from an agent",
+            "why": "The list can only tell you what to fix once agents have searched. Connect an agent and run a few searches.",
+            "searches": 0,
+            "points": 0,
+            "shortfall": [],
+            "examples": []
+          },
+          {
+            "id": "add_context",
+            "group": "improve",
+            "state": "todo",
+            "title": "Add context for 3 searches that found little or nothing",
+            "why": "These searches found little or nothing, usually because the datapack does not cover the topic yet. Add a memory or a document that answers them, then re-run them to check.",
+            "searches": 3,
+            "points": 60,
+            "shortfall": [
+              {
+                "field": "category",
+                "op": "eq",
+                "value": "coverage"
+              }
+            ],
+            "examples": [
+              {
+                "log_id": "c09acd7f-72f1-4eec-af0a-7a84d73c994a",
+                "label": "EU GDPR Article 17 PII salt erasure SLA 72 hours webhook audit retention 90 days",
+                "detail": "partial match",
+                "count": 1
+              },
+              {
+                "log_id": "ee3a16f0-9b0f-4b81-8c95-ab5969a7efb7",
+                "label": "ADR-001 webhook HMAC compare_digest ON CONFLICT idempotency_key ADR-002 amount_c",
+                "detail": "partial match",
+                "count": 1
+              },
+              {
+                "log_id": "f27002ba-b450-4183-8b25-a7101b34a623",
+                "label": "Payment Webhook Authentication HMAC-SHA256 compare_digest ON CONFLICT idempotenc",
+                "detail": "partial match",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "save_test_prompts",
+            "group": "maintain",
+            "state": "todo",
+            "title": "Save a search as a test prompt",
+            "why": "A saved search can be replayed after you add context, so you can see whether the fix worked.",
+            "searches": 3,
+            "points": 0,
+            "shortfall": [
+              {
+                "field": "band",
+                "op": "in",
+                "value": [
+                  "mid",
+                  "low"
+                ]
+              }
+            ],
+            "examples": []
+          }
+        ],
+        "open_fixes": [
+          "add_context"
+        ],
+        "breakdown": {
+          "totals": {
+            "avg_score": 0.683,
+            "avg_elapsed_ms": 1144.4,
+            "searches": 5,
+            "zero_results": 0
+          },
+          "by_band": {
+            "high": 2,
+            "mid": 3,
+            "low": 0
+          },
+          "by_category": [
+            {
+              "category": "coverage",
+              "count": 3
+            }
+          ],
+          "by_reason": [
+            {
+              "reason": "partial_match",
+              "category": "coverage",
+              "sub_types": [
+                {
+                  "sub_type": "knowledge_base",
+                  "count": 3
+                }
+              ],
+              "count": 3
+            }
+          ]
+        },
+        "history": [],
+        "hint": "Read the searches behind a to-do with selflearning_shortfalls(todo_id=...), fix with memory_add or knowledgebase_upload_document, then check it with selflearning_verify."
+      },
+      "selflearning_status_after": {
+        "datapack_id": "d942aae0-31eb-4efc-a0e7-c72bbb8ee272",
+        "window": {
+          "from": "2026-12-24T00:00:00Z",
+          "to": "2026-12-31T00:00:00Z"
+        },
+        "quality": {
+          "pct": 40,
+          "potential_pct": 100,
+          "searches": 5,
+          "high": 2
+        },
+        "todos": [
+          {
+            "id": "add_content",
+            "group": "setup",
+            "state": "done",
+            "title": "Add your first document or memory",
+            "why": "Searches need something to find. Upload a document or add a memory so your agents have context to search.",
+            "searches": 0,
+            "points": 0,
+            "shortfall": [],
+            "examples": []
+          },
+          {
+            "id": "first_searches",
+            "group": "setup",
+            "state": "done",
+            "title": "Run your first searches from an agent",
+            "why": "The list can only tell you what to fix once agents have searched. Connect an agent and run a few searches.",
+            "searches": 0,
+            "points": 0,
+            "shortfall": [],
+            "examples": []
+          },
+          {
+            "id": "add_context",
+            "group": "improve",
+            "state": "todo",
+            "title": "Add context for 3 searches that found little or nothing",
+            "why": "These searches found little or nothing, usually because the datapack does not cover the topic yet. Add a memory or a document that answers them, then re-run them to check.",
+            "searches": 3,
+            "points": 60,
+            "shortfall": [
+              {
+                "field": "category",
+                "op": "eq",
+                "value": "coverage"
+              }
+            ],
+            "examples": [
+              {
+                "log_id": "c09acd7f-72f1-4eec-af0a-7a84d73c994a",
+                "label": "EU GDPR Article 17 PII salt erasure SLA 72 hours webhook audit retention 90 days",
+                "detail": "partial match",
+                "count": 1
+              },
+              {
+                "log_id": "ee3a16f0-9b0f-4b81-8c95-ab5969a7efb7",
+                "label": "ADR-001 webhook HMAC compare_digest ON CONFLICT idempotency_key ADR-002 amount_c",
+                "detail": "partial match",
+                "count": 1
+              },
+              {
+                "log_id": "f27002ba-b450-4183-8b25-a7101b34a623",
+                "label": "Payment Webhook Authentication HMAC-SHA256 compare_digest ON CONFLICT idempotenc",
+                "detail": "partial match",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "open_fixes": [
+          "add_context"
+        ],
+        "breakdown": {
+          "totals": {
+            "avg_score": 0.683,
+            "avg_elapsed_ms": 1144.4,
+            "searches": 5,
+            "zero_results": 0
+          },
+          "by_band": {
+            "high": 2,
+            "mid": 3,
+            "low": 0
+          },
+          "by_category": [
+            {
+              "category": "coverage",
+              "count": 3
+            }
+          ],
+          "by_reason": [
+            {
+              "reason": "partial_match",
+              "category": "coverage",
+              "sub_types": [
+                {
+                  "sub_type": "knowledge_base",
+                  "count": 3
+                }
+              ],
+              "count": 3
+            }
+          ]
+        },
+        "history": [],
+        "hint": "Read the searches behind a to-do with selflearning_shortfalls(todo_id=...), fix with memory_add or knowledgebase_upload_document, then check it with selflearning_verify."
+      },
+      "selflearning_verify_response": {
+        "datapack_id": "d942aae0-31eb-4efc-a0e7-c72bbb8ee272",
+        "test_prompt_id": "d1af3abf-02bf-4d83-b5e1-8f027ba03521",
+        "query": "EU GDPR Article 17 PII salt erasure SLA 72 hours webhook audit retention 90 days",
+        "before": {
+          "run_no": null,
+          "band": "mid",
+          "best_score": 0.5248,
+          "source": "baseline"
+        },
+        "after": {
+          "run_no": 1,
+          "band": "high",
+          "best_score": 0.8273
+        },
+        "outcome": "improved",
+        "change": null,
+        "nothing_added_since_last_run": false,
+        "indexing": false,
+        "added_since_last_run": [],
+        "hits_above_mid": 2,
+        "top_results": [
+          {
+            "score": 0.8273385902921305,
+            "ts": null,
+            "s": "knowledge_base",
+            "id": "843df934-8e0c-53a2-8fb3-ae624913f2e6",
+            "title": "Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs > Mandatory Compliance Rules (PRIV-GDPR-04) Mandatory PII Masking Before Storage: Before writing any webhook payload o",
+            "kind": "document"
+          },
+          {
+            "score": 0.7462047368099063,
+            "ts": null,
+            "s": "knowledge_base",
+            "id": "f2086e63-b272-5320-a417-e6a526c2fb17",
+            "title": "Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs Status: Accepted (Added via Self-Learning Gap Remediation)Owner: Security & Privacy Compliance TeamApplies To: All EU/",
+            "kind": "document"
+          },
+          {
+            "score": 0.4309716710830829,
+            "ts": "2026-12-30T07:05:12.729788+00:00",
+            "s": "memory",
+            "id": "259c29c7-bda2-4174-b507-f3509a69d86a",
+            "title": "User wants PR #141, concerning SettlementWebhookHandler, audited against PostgreSQL policy gates, with any new security findings codified.",
+            "kind": "memory"
+          },
+          {
+            "score": 0.3611627693303545,
+            "ts": "2026-12-30T07:05:21.129195+00:00",
+            "s": "memory",
+            "id": "a91abf4d-dc78-4224-afe9-29ed41adce59",
+            "title": "User wants PR #142 RefundWebhookHandler implemented in a brand-new session with zero prior chat history, complying with all team webhook standards.",
+            "kind": "memory"
+          },
+          {
+            "score": 0.3595927164781254,
+            "ts": "2026-12-30T07:05:18.372427+00:00",
+            "s": "memory",
+            "id": "b09b9602-c89d-4191-9bba-51905f789c83",
+            "title": "User wants to resume the paused audit of PR #141 using the Meko trace, verify the patched webhook handler, and seal a SHA-256 audit artifact.",
+            "kind": "memory"
+          }
+        ],
+        "hint": "The fix helped."
+      }
+    },
+    "token_benchmark": {
+      "tokenizer": "tiktoken:o200k_base",
+      "model_tracked": "claude-sonnet-4-6",
+      "steps": [
+        {
+          "step_order": 1,
+          "pr_id": "PR-141",
+          "step_name": "design_spec",
+          "agent_id": "claude-architect",
+          "tool_role": "Claude Code (Architect)",
+          "baseline_tokens": 2107,
+          "meko_tokens": 491,
+          "output_tokens": 119,
+          "tokens_saved": 1616,
+          "reduction_pct": 76.7,
+          "efficiency_factor": 4.29,
+          "baseline_cost_usd": 0.006457,
+          "meko_cost_usd": 0.002418,
+          "baseline_passed": true,
+          "meko_passed": true
+        },
+        {
+          "step_order": 2,
+          "pr_id": "PR-141",
+          "step_name": "initial_implementation",
+          "agent_id": "cursor-builder",
+          "tool_role": "Cursor (Implementer — Session 1)",
+          "baseline_tokens": 2257,
+          "meko_tokens": 490,
+          "output_tokens": 312,
+          "tokens_saved": 1767,
+          "reduction_pct": 78.29,
+          "efficiency_factor": 4.61,
+          "baseline_cost_usd": 0.008762,
+          "meko_cost_usd": 0.004345,
+          "baseline_passed": false,
+          "meko_passed": false
+        },
+        {
+          "step_order": 3,
+          "pr_id": "PR-141",
+          "step_name": "security_audit_and_promote",
+          "agent_id": "codex-auditor",
+          "tool_role": "Codex (Security Auditor)",
+          "baseline_tokens": 2601,
+          "meko_tokens": 379,
+          "output_tokens": 87,
+          "tokens_saved": 2222,
+          "reduction_pct": 85.43,
+          "efficiency_factor": 6.86,
+          "baseline_cost_usd": 0.007372,
+          "meko_cost_usd": 0.001818,
+          "baseline_passed": false,
+          "meko_passed": true
+        },
+        {
+          "step_order": 4,
+          "pr_id": "PR-141",
+          "step_name": "trace_resume_and_approve",
+          "agent_id": "release-gatekeeper",
+          "tool_role": "Release Gatekeeper (Trace & Resume)",
+          "baseline_tokens": 2727,
+          "meko_tokens": 201,
+          "output_tokens": 92,
+          "tokens_saved": 2526,
+          "reduction_pct": 92.63,
+          "efficiency_factor": 13.57,
+          "baseline_cost_usd": 0.007737,
+          "meko_cost_usd": 0.001423,
+          "baseline_passed": true,
+          "meko_passed": true
+        },
+        {
+          "step_order": 5,
+          "pr_id": "PR-142",
+          "step_name": "cross_agent_fresh_session",
+          "agent_id": "cursor-builder",
+          "tool_role": "Cursor (Implementer — Fresh Session 2)",
+          "baseline_tokens": 2858,
+          "meko_tokens": 657,
+          "output_tokens": 482,
+          "tokens_saved": 2201,
+          "reduction_pct": 77.01,
+          "efficiency_factor": 4.35,
+          "baseline_cost_usd": 0.011965,
+          "meko_cost_usd": 0.006462,
+          "baseline_passed": false,
+          "meko_passed": true
+        },
+        {
+          "step_order": 6,
+          "pr_id": "PR-142",
+          "step_name": "self_learning_gap_repair",
+          "agent_id": "codex-auditor",
+          "tool_role": "Codex (Self-Learning Auditor)",
+          "baseline_tokens": 3375,
+          "meko_tokens": 327,
+          "output_tokens": 110,
+          "tokens_saved": 3048,
+          "reduction_pct": 90.31,
+          "efficiency_factor": 10.32,
+          "baseline_cost_usd": 0.009538,
+          "meko_cost_usd": 0.001917,
+          "baseline_passed": false,
+          "meko_passed": true
+        }
+      ],
+      "totals": {
+        "baseline_input_tokens": 15925,
+        "meko_input_tokens": 2545,
+        "output_tokens": 1202,
+        "tokens_saved": 13380,
+        "reduction_pct": 84.02,
+        "efficiency_factor": 6.26,
+        "baseline_cost_usd": 0.051833,
+        "meko_cost_usd": 0.018382
+      }
+    },
+    "decision_timeline": [
+      {
+        "trace_id": "cl-20261230-070442-1438df-t1",
+        "step_order": 1,
+        "pr_id": "PR-141",
+        "step_name": "design_spec",
+        "agent_id": "claude-architect",
+        "tool_role": "Claude Code (Architect)",
+        "action": "context_search -> generate ADR-grounded design spec",
+        "verdict": "SPEC_READY",
+        "reasoning": "Retrieved 5 grounded ADR passages (match_quality=mid) to specify HMAC, ON CONFLICT idempotency, integer minor units, and structured JSON errors.",
+        "plan": [
+          "Query Meko datapack knowledge base for webhook security and DB transaction ADRs.",
+          "Synthesize mandatory implementation checklist for cursor-builder.",
+          "Persist architecture trace to Meko for downstream coding agents."
+        ],
+        "meko_conversation_id": "678210c5a230dc659221bba363e0eff5",
+        "meko_message_id": "6ca8fc7752d59b92cd97b288e947edba",
+        "citations": [
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.9841,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\n\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "30c24378-bd2c-4ca6-8e78-0e1ee962c74f",
+            "score": 0.8857,
+            "excerpt": "Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Root Cause Summary\n\nDuring a regional DNS blip on 2026-11-18, an external payment processor retried 14 webhook deliveries within 400 milliseconds. Although "
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.8295,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\n\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.7961,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 2. Transactional Idempotency Keys (Rule DATA-IDEMP-02)\n\nEvery mutating webhook MUST require a non-empty X-Idempotency-Key header (UU"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.6215,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\n\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net"
+          }
+        ],
+        "prompt_tokens_meko": 491,
+        "prompt_tokens_baseline": 2107,
+        "tokens_saved": 1616,
+        "reduction_pct": 76.7,
+        "latency_ms": 1765
+      },
+      {
+        "trace_id": "cl-20261230-070442-1438df-t2",
+        "step_order": 2,
+        "pr_id": "PR-141",
+        "step_name": "initial_implementation",
+        "agent_id": "cursor-builder",
+        "tool_role": "Cursor (Implementer — Session 1)",
+        "action": "context_search -> submit PR #141 draft",
+        "verdict": "DRAFT_SUBMITTED",
+        "reasoning": "Used 5 retrieved ADR chunks to satisfy all 4 static rules (constant-time HMAC, atomic ON CONFLICT, amount_cents, structured errors); runtime replay timestamp skew rule has not yet been codified in shared memory.",
+        "plan": [
+          "Fetch ADR constraints from shared Meko datapack.",
+          "Implement handle_settlement_webhook with PostgreSQL ON CONFLICT guard.",
+          "Hand off PR #141 diff to codex-auditor for security gate check."
+        ],
+        "meko_conversation_id": "393fda4bb6b660f23cc51c1e938cfa6e",
+        "meko_message_id": "b1f0a4cca14ab9020ea4ffc0557547a7",
+        "citations": [
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.9814,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\n\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.9601,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\n\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.9342,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 2. Transactional Idempotency Keys (Rule DATA-IDEMP-02)\n\nEvery mutating webhook MUST require a non-empty X-Idempotency-Key header (UU"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.913,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\n\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.7915,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 3. Structured Audit Trail (Rule OBS-AUDIT-03)\n\nEvery accepted or rejected webhook MUST emit a structured audit record containing eve"
+          }
+        ],
+        "prompt_tokens_meko": 490,
+        "prompt_tokens_baseline": 2257,
+        "tokens_saved": 1767,
+        "reduction_pct": 78.29,
+        "latency_ms": 1710
+      },
+      {
+        "trace_id": "cl-20261230-070442-1438df-t3",
+        "step_order": 3,
+        "pr_id": "PR-141",
+        "step_name": "security_audit_and_promote",
+        "agent_id": "codex-auditor",
+        "tool_role": "Codex (Security Auditor)",
+        "action": "evaluate_policies -> BLOCK PR -> memory_add + memory_promote",
+        "verdict": "BLOCKED_AND_PROMOTED",
+        "reasoning": "PR #141 passed static ADR checks (4/5) but lacked a 300-second timestamp replay window. Blocked merge in Policy Ledger and promoted SEC-REPLAY-04 into Meko shared knowledge so every other coding agent obeys it automatically.",
+        "plan": [
+          "Run deterministic PostgreSQL policy audit against PR #141 diff.",
+          "Record SEC-REPLAY-04 via memory_add and promote to collective knowledge via memory_promote.",
+          "Pause PR #141 workflow in Meko trace for release-gatekeeper resume after patch."
+        ],
+        "meko_conversation_id": "78cbc8a970ffa53948422c7f3368c018",
+        "meko_message_id": "35ffe4f89de07298b9df7c1842e37fae",
+        "citations": [
+          {
+            "bucket": "knowledge_base",
+            "source": "30c24378-bd2c-4ca6-8e78-0e1ee962c74f",
+            "score": 0.9975,
+            "excerpt": "Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Root Cause Summary\n\nDuring a regional DNS blip on 2026-11-18, an external payment processor retried 14 webhook deliveries within 400 milliseconds. Although "
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "30c24378-bd2c-4ca6-8e78-0e1ee962c74f",
+            "score": 0.9956,
+            "excerpt": "Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst\n\nIncident ID: INC-2026-014Severity: Sev-2Duration: 19 minutesImpact: 14 duplicate settlement ledger entries ($4,820 total, fully reversed via reconciliation)"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "30c24378-bd2c-4ca6-8e78-0e1ee962c74f",
+            "score": 0.9949,
+            "excerpt": "Section: Postmortem-014: Duplicate Settlement Credit During Processor Retry Burst > Corrective Actions Completed\n\nReplaced all SELECT-then-INSERT webhook checks with atomic INSERT ... ON CONFLICT (idempotency_key) DO NOTHING RETURNING id in"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.5944,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Context\n\nOur settlement gateway receives asynchronous HTTP POST callbacks from three external payment processors across multiple regions. Webhooks traverse public net"
+          },
+          {
+            "bucket": "memory",
+            "source": "claude-architect",
+            "score": 0.4436,
+            "excerpt": "User requested a design for PR #141, SettlementWebhookHandler, that complies with the team's payment architecture decision records (ADRs)."
+          }
+        ],
+        "prompt_tokens_meko": 379,
+        "prompt_tokens_baseline": 2601,
+        "tokens_saved": 2222,
+        "reduction_pct": 85.43,
+        "latency_ms": 2449
+      },
+      {
+        "trace_id": "cl-20261230-070442-1438df-t4",
+        "step_order": 4,
+        "pr_id": "PR-141",
+        "step_name": "trace_resume_and_approve",
+        "agent_id": "release-gatekeeper",
+        "tool_role": "Release Gatekeeper (Trace & Resume)",
+        "action": "conversation_get (resume) -> verify patch -> artifact_put + artifact_get",
+        "verdict": "APPROVED",
+        "reasoning": "Loaded exact paused reasoning from Meko conversation_get without re-reading full repo history, confirmed all 5 policy gates pass on patched PR #141, and sealed immutable SHA-256 bundle via artifact_put.",
+        "plan": [
+          "Fetch paused PR #141 decision trace via conversation_get(include_messages=True).",
+          "Re-evaluate patched SettlementWebhookHandler against all 5 relational policy gates.",
+          "Seal APPROVED verdict to Meko Artifacts via artifact_put and verify read-back via artifact_get."
+        ],
+        "meko_conversation_id": "4ea8546a2feb5f14ecd75676986e1bca",
+        "meko_message_id": "5e9591dbaef6fe7548d13807799f8258",
+        "citations": [
+          {
+            "bucket": "conversation_trace",
+            "source": "conversation:78cbc8a970ff",
+            "score": 1.0,
+            "excerpt": "Resumed codex-auditor paused PR #141 state including SEC-REPLAY-04 violation."
+          },
+          {
+            "bucket": "artifact",
+            "source": "pr-141-audit-bundle.json",
+            "score": 1.0,
+            "excerpt": "SHA-256 bb5f81bef2e026ca61706208dc343955927d8552ace6bbc0b4ec4a92ebe963a5"
+          }
+        ],
+        "prompt_tokens_meko": 201,
+        "prompt_tokens_baseline": 2727,
+        "tokens_saved": 2526,
+        "reduction_pct": 92.63,
+        "latency_ms": 1102
+      },
+      {
+        "trace_id": "cl-20261230-070442-1438df-t5",
+        "step_order": 5,
+        "pr_id": "PR-142",
+        "step_name": "cross_agent_fresh_session",
+        "agent_id": "cursor-builder",
+        "tool_role": "Cursor (Implementer — Fresh Session 2)",
+        "action": "knowledgebase_search + context_search -> first-pass compliant PR #142",
+        "verdict": "APPROVED_FIRST_PASS",
+        "reasoning": "Fresh cursor-builder session queried Meko shared knowledge and recalled codex-auditor's promoted rule SEC-REPLAY-04 (rerank_score=0.9993, recalled=True), passing 5/5 policy gates on the first try while isolated baseline failed 4/5.",
+        "plan": [
+          "Open clean cursor-builder session for PR #142 with zero prior chat history.",
+          "Query Meko shared knowledge base & context_search to retrieve ADRs and promoted memories.",
+          "Generate compliant RefundWebhookHandler including <= 300s timestamp skew guard and verify 5/5 gates."
+        ],
+        "meko_conversation_id": "3c56345d6e2f2e706b10fc7e21c20d55",
+        "meko_message_id": "97787db233977b10b17d1a98f328de08",
+        "citations": [
+          {
+            "bucket": "knowledge_base",
+            "source": "memory:codex-auditor",
+            "score": 0.9993,
+            "excerpt": "MANDATORY TEAM SECURITY RULE SEC-REPLAY-04 (Learned in PR #141 by codex-auditor): Every inbound payment webhook handler (settlement, refund, payout) MUST validate X-Ledger-Timestamp and fail closed with HTTP 401 REPLAY_WINDOW_EXCEEDED whene"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.998,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Consequences\n\nSlight increase in initial handler boilerplate (roughly 25 lines of shared middleware), eliminated completely when coding agents reuse the canonical ver"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "fa0184f4-ce26-4119-90c4-0036c887caab",
+            "score": 0.9964,
+            "excerpt": "Section: ADR-001: Payment Webhook Authentication & Idempotency Standard > Mandatory Engineering Standards > 1. Cryptographic Signature Verification (Rule SEC-HMAC-01)\n\nEvery webhook endpoint MUST verify the X-Ledger-Signature header using H"
+          }
+        ],
+        "prompt_tokens_meko": 657,
+        "prompt_tokens_baseline": 2858,
+        "tokens_saved": 2201,
+        "reduction_pct": 77.01,
+        "latency_ms": 2281
+      },
+      {
+        "trace_id": "cl-20261230-070442-1438df-t6",
+        "step_order": 6,
+        "pr_id": "PR-142",
+        "step_name": "self_learning_gap_repair",
+        "agent_id": "codex-auditor",
+        "tool_role": "Codex (Self-Learning Auditor)",
+        "action": "selflearning_query_log -> upload ADR-004 -> selflearning_verify",
+        "verdict": "GAP_REPAIRED",
+        "reasoning": "Meko selflearning_query_log captured an ungrounded GDPR search (log_id=c09acd7f-72f1-4eec-af0a-7a84d73c994a, before=mid). Uploaded missing ADR-004 into Meko Knowledge Base and replayed selflearning_verify (outcome=improved, after=high, grounded=True).",
+        "plan": [
+          "Query undocumented EU GDPR webhook policy to surface real retrieval gap.",
+          "Poll selflearning_query_log to capture the exact gap log_id.",
+          "Upload ADR-004-gdpr-pii-redaction.md via S3 presigned pipeline and verify via selflearning_verify."
+        ],
+        "meko_conversation_id": "16533ec16625dbc0c14da3b39be453c9",
+        "meko_message_id": "843f2cb861da579e99b0bad3950e5111",
+        "citations": [
+          {
+            "bucket": "knowledge_base",
+            "source": "66ace947-c546-497a-a752-4dfae215710c",
+            "score": 0.9958,
+            "excerpt": "Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs > Mandatory Compliance Rules (PRIV-GDPR-04)\n\nMandatory PII Masking Before Storage: Before writing any webhook payload or decision trace to PostgreSQL, Yugabyt"
+          },
+          {
+            "bucket": "knowledge_base",
+            "source": "66ace947-c546-497a-a752-4dfae215710c",
+            "score": 0.9171,
+            "excerpt": "Section: ADR-004: EU GDPR PII Redaction & Retention Policy for Webhook Audit Logs\n\nStatus: Accepted (Added via Self-Learning Gap Remediation)Owner: Security & Privacy Compliance TeamApplies To: All EU/EEA webhook audit logs, decision traces"
+          },
+          {
+            "bucket": "memory",
+            "source": "release-gatekeeper",
+            "score": 0.4335,
+            "excerpt": "User wants to resume the paused audit of PR #141 using the Meko trace, verify the patched webhook handler, and seal a SHA-256 audit artifact."
+          },
+          {
+            "bucket": "memory",
+            "source": "codex-auditor",
+            "score": 0.431,
+            "excerpt": "User wants PR #141, concerning SettlementWebhookHandler, audited against PostgreSQL policy gates, with any new security findings codified."
+          },
+          {
+            "bucket": "memory",
+            "source": "cursor-builder",
+            "score": 0.3612,
+            "excerpt": "User wants PR #142 RefundWebhookHandler implemented in a brand-new session with zero prior chat history, complying with all team webhook standards."
+          },
+          {
+            "bucket": "memory",
+            "source": "cursor-builder",
+            "score": 0.3222,
+            "excerpt": "User wants SettlementWebhookHandler implemented for PR #141 in accordance with ADR-001, ADR-002, and ADR-003."
+          }
+        ],
+        "prompt_tokens_meko": 327,
+        "prompt_tokens_baseline": 3375,
+        "tokens_saved": 3048,
+        "reduction_pct": 90.31,
+        "latency_ms": 20684
+      }
+    ]
+  },
+  "meko_evidence_artifact": {
+    "artifact_id": "c0b55994-2dfb-400f-a88c-125c204d4892",
+    "content_hash": "4e65cd26cad4ccdbe5fc86a651d54213c82fe8ce227aa109fbabb2c3d7d987ad",
+    "filename": "contextledger-evidence-cl-20261230-070442-1438df.json",
+    "content_type": "application/json",
+    "size_bytes": 97122,
+    "stored_in": "db"
+  }
+}
