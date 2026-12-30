@@ -1,4 +1,5 @@
 let BUNDLE = null;
+let RAW_BUNDLE_TEXT = "";
 let ACTIVE_PR = "ALL";
 let ACTIVE_STEP = 1;
 
@@ -17,17 +18,82 @@ function verdictPill(verdict) {
   return `<span class="pill warn">${esc(v)}</span>`;
 }
 
-function canonicalStringify(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return "[" + value.map(canonicalStringify).join(",") + "]";
-  const keys = Object.keys(value).sort();
-  return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalStringify(value[k])).join(",") + "}";
+function parseJsonAst(text) {
+  let i = 0;
+  const n = text.length;
+  function skipWs() {
+    while (i < n && (text[i] === " " || text[i] === "\n" || text[i] === "\r" || text[i] === "\t")) i++;
+  }
+  function parseStringRaw() {
+    const start = i;
+    i++; // opening quote
+    while (i < n) {
+      if (text[i] === "\\") { i += 2; continue; }
+      if (text[i] === "\"") { i++; break; }
+      i++;
+    }
+    return text.slice(start, i);
+  }
+  function parseValue() {
+    skipWs();
+    const ch = text[i];
+    if (ch === "\"") return { type: "raw", raw: parseStringRaw() };
+    if (ch === "{") {
+      i++;
+      const entries = [];
+      skipWs();
+      if (text[i] === "}") { i++; return { type: "object", entries }; }
+      while (i < n) {
+        skipWs();
+        const keyRaw = parseStringRaw();
+        const key = JSON.parse(keyRaw);
+        skipWs();
+        i++; // :
+        const val = parseValue();
+        entries.push([key, keyRaw, val]);
+        skipWs();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; break; }
+      }
+      return { type: "object", entries };
+    }
+    if (ch === "[") {
+      i++;
+      const items = [];
+      skipWs();
+      if (text[i] === "]") { i++; return { type: "array", items }; }
+      while (i < n) {
+        items.push(parseValue());
+        skipWs();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; break; }
+      }
+      return { type: "array", items };
+    }
+    const start = i;
+    while (i < n && !",}] \n\r\t".includes(text[i])) i++;
+    return { type: "raw", raw: text.slice(start, i) };
+  }
+  return parseValue();
+}
+
+function stringifyAstCanonical(node) {
+  if (node.type === "raw") return node.raw;
+  if (node.type === "array") return "[" + node.items.map(stringifyAstCanonical).join(",") + "]";
+  const sorted = [...node.entries].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return "{" + sorted.map(([, keyRaw, val]) => keyRaw + ":" + stringifyAstCanonical(val)).join(",") + "}";
+}
+
+function canonicalStringifyEvidence(rawText) {
+  const root = parseJsonAst(rawText);
+  const evEntry = root.entries.find(([k]) => k === "evidence");
+  return stringifyAstCanonical(evEntry[2]);
 }
 
 async function verifyShaLive() {
-  if (!BUNDLE) return;
+  if (!BUNDLE || !RAW_BUNDLE_TEXT) return;
   const statusEl = document.getElementById("verifyStatus");
-  const canonical = canonicalStringify(BUNDLE.evidence);
+  const canonical = canonicalStringifyEvidence(RAW_BUNDLE_TEXT);
   const data = new TextEncoder().encode(canonical);
   const hashBuf = await crypto.subtle.digest("SHA-256", data);
   const computed = Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -304,7 +370,8 @@ function renderSQL(ev) {
 
 async function boot() {
   const resp = await fetch("data/live_evidence.json");
-  BUNDLE = await resp.json();
+  RAW_BUNDLE_TEXT = await resp.text();
+  BUNDLE = JSON.parse(RAW_BUNDLE_TEXT);
   const ev = BUNDLE.evidence;
 
   renderKPIs(ev);
